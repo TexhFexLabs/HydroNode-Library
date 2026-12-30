@@ -63,10 +63,10 @@ Arduino IDE → **Tools → Manage Libraries** → search for **HydroNode-Librar
 
 ```ini
 lib_deps =
-    texhfexlabs/HydroNode-Library@^1.9.1
+    texhfexlabs/HydroNode-Library@^1.9.2
 ```
 
-Or pinned to the Git tag: `https://github.com/TexhFexLabs/HydroNode-Library.git#1.9.1`.
+Or pinned to the Git tag: `https://github.com/TexhFexLabs/HydroNode-Library.git#1.9.2`.
 
 ### Manual
 
@@ -81,7 +81,7 @@ Install the library via Arduino IDE → Sketch → Include Library → Add .ZIP 
 | [ESP_SSLClient](https://github.com/mobizt/ESP_SSLClient) (MIT) | Only for TLS on the microcontroller over a plain `Client` (W5500, modems) |
 | [Ethernet](https://github.com/arduino-libraries/Ethernet) | Only for W5500/W5100 modules |
 
-Signing (HMAC-SHA256) uses the TLS library that ships with the board package: mbedTLS on ESP32, BearSSL on ESP8266, a small built-in SHA-256 on every other board. Nothing extra to install. Up to version 1.2.0 the library needed `Crypto` and `base64_arduino`, up to 1.6.0 `NTPClient`; you can uninstall them if nothing else uses them.
+Signing (HMAC-SHA256) uses the TLS library that ships with the board package: mbedTLS on ESP32 (core 3 and older), BearSSL on ESP8266, a small built-in SHA-256 on ESP32 core 4 and every other board. Nothing extra to install. Up to version 1.2.0 the library needed `Crypto` and `base64_arduino`, up to 1.6.0 `NTPClient`; you can uninstall them if nothing else uses them.
 
 ## Quick Start
 
@@ -365,15 +365,14 @@ typed callbacks above, and the state is a value you send with `sendValue()` or `
   right away. Otherwise the app keeps showing the last commanded state.
 - Home Assistant shows such data points as `switch` and `select` (integration 0.6.2, next release).
 
-The [`EnumState`](examples/EnumState/EnumState.ino) example is a complete heater with three modes
-(in the next release, 1.9.1; until then copy it from this repository).
+The [`EnumState`](examples/EnumState/EnumState.ino) example is a complete heater with three modes.
 
 ### Device and update hooks (1.6.0)
 
 Every request now carries two headers for *Devices and updates* in HydroNode. A sketch needs nothing for that:
 
 ```
-X-Firmware: hydronode-lib/1.9.1 esp32c3
+X-Firmware: hydronode-lib/1.9.2 esp32c3
 X-Device-Status: boot=12;reset=poweron;uptime=45;rssi=-61;net=wifi;readErr=
 ```
 
@@ -381,7 +380,7 @@ X-Device-Status: boot=12;reset=poweron;uptime=45;rssi=-61;net=wifi;readErr=
 
 | Method | Purpose |
 |---|---|
-| `setFirmwareIdentity(product, version, flags)` | Replaces `hydronode-lib/1.9.1`. The universal firmware sends `hydronode/0.5.0 esp32c3 ota cfg=14`. The chip family is always added |
+| `setFirmwareIdentity(product, version, flags)` | Replaces `hydronode-lib/1.9.2`. The universal firmware sends `hydronode/0.5.0 esp32c3 ota cfg=14`. The chip family is always added |
 | `reportReadError("bme280")` / `clearReadErrors()` | Drivers that failed to read this round, sent as `readErr=bme280` |
 | `setResetReason("ota")` | Reports this reset reason instead of the chip's own (nullptr: the chip's again) |
 | `setExtraHeader(name, value)` / `clearExtraHeader(name)` | A header on every request until cleared, e.g. `X-Ota-State` |

@@ -48,6 +48,10 @@ const uint32_t INTERVAL_MS = 2UL * 60UL * 1000UL;
 // --- 3. Network objects --------------------------------------------------
 #define SerialAT Serial1
 TinyGsm modem(SerialAT);
+#if defined(TINY_GSM_MODEM_CAN_LOAD_CERTS)
+// TinyGSM 0.13 and newer: the context turns the server check on for every connection.
+TinyGsmSecureContext tlsContext(modem, SSLAuthMode::CA_VALIDATION, SSLVersion::TLS1_2, CERT_FILE);
+#endif
 TinyGsmClientSecure tls(modem, 0);   // TLS inside the modem
 HydroNodeCellular<TinyGsm> lte(modem, tls, HydroNodeNet::LTE);
 HydroNodeClient hydro(lte, SENSOR_ID, SECRET_KEY);
@@ -80,13 +84,19 @@ void setup() {
 
     if (UPLOAD_CERTIFICATE) {
         modem.deleteCertificate(CERT_FILE);
+#if defined(TINY_GSM_MODEM_CAN_LOAD_CERTS)
+        bool ok = modem.loadCertificate(CERT_FILE, HYDRONODE_CA_BUNDLE, strlen(HYDRONODE_CA_BUNDLE));
+#else
         bool ok = modem.addCertificate(CERT_FILE, HYDRONODE_CA_BUNDLE, strlen(HYDRONODE_CA_BUNDLE));
+#endif
         Serial.println(ok ? "Certificate stored in the modem" : "Certificate upload failed");
     }
+#if !defined(TINY_GSM_MODEM_CAN_LOAD_CERTS)
+    // TinyGSM 0.12: check the server certificate against it (authmode 1 = server authentication).
     tls.setCertificate(CERT_FILE);
-    // Check the server certificate against it (authmode 1 = server authentication).
     modem.sendAT("+CSSLCFG=\"authmode\",0,1");
     modem.waitResponse();
+#endif
 }
 
 void loop() {

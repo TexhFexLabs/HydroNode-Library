@@ -3,8 +3,12 @@
 #include <string.h>
 
 #if !defined(HYDRONODE_PORTABLE_CRYPTO) && defined(ESP32)
+#include <mbedtls/version.h>
+// Mbed TLS 4 (ESP32 core 4) no longer offers mbedtls_md_hmac_*: the portable HMAC below runs there.
+#if MBEDTLS_VERSION_NUMBER < 0x04000000
 #define HYDRONODE_CRYPTO_MBEDTLS 1
 #include <mbedtls/md.h>
+#endif
 #elif !defined(HYDRONODE_PORTABLE_CRYPTO) && defined(ESP8266)
 #define HYDRONODE_CRYPTO_BEARSSL 1
 #include <bearssl/bearssl_hmac.h>
