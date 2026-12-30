@@ -4,6 +4,15 @@ All notable changes to HydroNode-Library are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the library uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.9.2] - 2026-12-30
+
+### Fixed
+
+- Compiles on ESP32 core 4.0.0. That core ships Mbed TLS 4, which no longer offers the HMAC functions the
+  library called. Signatures are computed by the built-in SHA-256 there. Older cores are unchanged.
+- Example `Cellular_ModemTLS` works with TinyGSM 0.13, which renamed the certificate functions and sets the
+  server check through a secure context. TinyGSM 0.12 still works.
+
 ## [1.9.1] - 2026-11-14
 
 ### Added
